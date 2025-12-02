@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Allergen Guide</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --purple: #26113d;
+      --purple-soft: #3a2057;
+      --yellow: #d4a017;
+      --yellow-soft: #f1ca5c;
+      --red: #7b1c1c;
+      --bg: #0c0715;
+      --card-bg: #1b1228;
+      --text: #fdf7ec;
+      --muted: #c7bcd9;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #3b214f 0, #0c0715 55%, #050308 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(
+        145deg,
+        rgba(38, 17, 61, 0.96),
+        rgba(13, 8, 21, 0.98)
+      );
+      border-radius: 24px;
+      padding: 1.25rem 1.25rem 1.5rem;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    header {
+      margin-bottom: 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: conic-gradient(
+        from 210deg,
+        var(--purple),
+        var(--red),
+        var(--yellow),
+        var(--purple)
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-text-main {
+      font-weight: 650;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-text-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 650;
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(244, 201, 94, 0.12);
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--yellow-soft);
+      margin-top: 0.4rem;
+      border: 1px solid rgba(244, 201, 94, 0.35);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--yellow);
+      box-shadow: 0 0 0 5px rgba(244, 201, 94, 0.25);
+    }
+
+    /* Allergen buttons */
+
+    .allergen-toolbar {
+      margin: 0.75rem -0.25rem 1.1rem;
+      padding: 0.2rem 0.25rem 0.2rem;
+      border-radius: 999px;
+      background: rgba(11, 6, 21, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .allergen-scroll {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding: 0.4rem 0.25rem 0.15rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+    }
+
+    .allergen-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .allergen-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .allergen-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+    }
+
+    .allergen-button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 550;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(72, 51, 117, 0.8);
+      color: var(--muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition:
+        background 0.18s ease,
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        color 0.18s ease;
+    }
+
+    .allergen-button span.dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(244, 201, 94, 0.6);
+    }
+
+    .allergen-button.active {
+      background: linear-gradient(135deg, var(--yellow), var(--red));
+      color: #1a0f21;
+      box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(0, 0, 0, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .allergen-button.active span.dot {
+      background: #1a0f21;
+    }
+
+    .allergen-button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: none;
+    }
+
+    /* Results layout */
+
+    .results {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 720px) {
+      .results {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, #3c1f5a 0, #1b1027 40%, #12091d 100%);
+      border-radius: 18px;
+      padding: 0.9rem 0.85rem 0.9rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      min-height: 180px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+      gap: 0.4rem;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .panel-title.bad {
+      color: var(--yellow-soft);
+    }
+
+    .panel-title.good {
+      color: #b6f7ba;
+    }
+
+    .panel-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .selected-allergen-label {
+      font-weight: 650;
+      text-transform: uppercase;
+    }
+
+    .category-group {
+      margin-top: 0.6rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .category-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(244, 201, 94, 0.9);
+      margin-bottom: 0.25rem;
+    }
+
+    .item-list {
+      list-style: none;
+    }
+
+    .item-pill {
+      font-size: 0.82rem;
+      padding: 0.32rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 3, 9, 0.45);
+      display: inline-flex;
+      align-items: center;
+      margin: 0.15rem 0.25rem 0.15rem 0;
+      white-space: nowrap;
+    }
+
+    .item-pill.bad {
+      border-color: rgba(244, 98, 98, 0.65);
+      background: linear-gradient(
+        135deg,
+        rgba(123, 28, 28, 0.45),
+        rgba(39, 10, 10, 0.9)
+      );
+    }
+
+    .item-pill.good {
+      border-color: rgba(151, 238, 177, 0.6);
+      background: linear-gradient(
+        135deg,
+        rgba(20, 69, 40, 0.6),
+        rgba(10, 26, 17, 0.95)
+      );
+    }
+
+    .item-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      margin-right: 0.35rem;
+    }
+
+    .item-dot.bad {
+      background: var(--red);
+    }
+
+    .item-dot.good {
+      background: #6ff08a;
+    }
+
+    .item-name {
+      font-weight: 500;
+    }
+
+    .empty-state {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    footer {
+      margin-top: 1rem;
+      font-size: 0.72rem;
+      color: rgba(199, 188, 217, 0.8);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .legend {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .legend-swatch.bad {
+      background: var(--red);
+    }
+
+    .legend-swatch.good {
+      background: #6ff08a;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">A</div>
+        <div>
+          <div class="brand-text-main">Allergen Guide</div>
+          <div class="brand-text-sub">For guest safety & comfort</div>
+        </div>
+      </div>
+      <h1>Tap an allergen to see what you can and can’t have.</h1>
+      <p class="subtitle">
+        The lists below are based on our internal allergen spreadsheet. Items are
+        grouped by category (like <strong>Dips &amp; Spreads</strong>, <strong>Snacks &amp; Veggies</strong>, etc.).
+      </p>
+      <div class="pill">
+        <div class="pill-dot"></div>
+        Always confirm with a manager if you have a severe allergy.
+      </div>
+    </header>
+
+    <!-- Allergen buttons -->
+    <section class="allergen-toolbar" aria-label="Allergen filters">
+      <div class="allergen-scroll" id="allergenButtons"></div>
+    </section>
+
+    <!-- Results panels -->
+    <section class="results">
+      <article class="panel" id="containsPanel">
+        <div class="panel-header">
+          <div class="panel-title bad">
+            CONTAINS <span class="selected-allergen-label" id="containsLabel"></span>
+          </div>
+          <div class="panel-sub">
+            Avoid these items if you are allergic.
+          </div>
+        </div>
+        <div id="containsContent"></div>
+      </article>
+
+      <article class="panel" id="safePanel">
+        <div class="panel-header">
+          <div class="panel-title good">
+            DOES NOT CONTAIN <span class="selected-allergen-label" id="safeLabel"></span>
+          </div>
+          <div class="panel-sub">
+            Prepared without this allergen, but cross-contact is still possible.
+          </div>
+        </div>
+        <div id="safeContent"></div>
+      </article>
+    </section>
+
+    <footer>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-swatch bad"></span> Contains allergen
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch good"></span> Does not contain allergen
+        </div>
+      </div>
+      <div>Based on restaurant allergen spreadsheet (Key rows ignored).</div>
+    </footer>
+  </div>
+
+  <script>
+    /* 1. Allergen buttons (from your spreadsheet columns) */
+    const allergens = [
+      { key: "wheat",        label: "Wheat" },
+      { key: "soySoybeans",  label: "Soy / Soybeans" },
+      { key: "dairy",        label: "Dairy" },
+      { key: "treeNuts",     label: "Tree Nuts" },
+      { key: "peanuts",      label: "Peanuts" },
+      { key: "shellfish",    label: "Shellfish" },
+      { key: "fish",         label: "Fish" },
+      { key: "eggs",         label: "Eggs" },
+      { key: "sesame",       label: "Sesame" },
+      { key: "allium",       label: "Allium" },
+      { key: "gluten",       label: "Gluten" },
+      { key: "nightshade",   label: "Nightshade" }
+    ];
+
+    /* 2. Menu items
+       IMPORTANT:
+       - Categories come from the bold/underlined rows in your sheet:
+         DIPS & SPREADS, SNACKS & VEGGIES, MEATS & SEAFOOD,
+         TACOS & SLIDERS, BRICK OVEN THIN CRUST PIZZA, SWEETS.
+       - Items directly underneath those rows belong to that category.
+       - X in the spreadsheet column  = true
+         blank in the spreadsheet     = false
+       - Ignore everything under "KEY" (Print Date, Key text, etc.)
+
+       I've filled in ONE example from your sheet for you:
+       Black Bean Hummus under DIPS & SPREADS.
+       Copy this pattern to add all other items from your chart.
+    */
+    const menuItems = [
+      {
+        category: "DIPS & SPREADS",
+        name: "Black Bean Hummus",
+        wheat: true,       // "X" under Wheat
+        soySoybeans: false,
+        dairy: true,       // "X" under Dairy
+        treeNuts: false,
+        peanuts: true,     // "X" under Peanuts
+        shellfish: false,
+        fish: false,
+        eggs: false,
+        sesame: true,      // "X" under Sesame
+        allium: true,      // "X" under Allium
+        gluten: true,      // "X" under Gluten
+        nightshade: true   // "X" under Nightshade
+      },
+
+      // 👉 EXAMPLE TEMPLATE – fill out using your spreadsheet:
+      // {
+      //   category: "DIPS & SPREADS",
+      //   name: "Tzatziki",
+      //   wheat: true,
+      //   soySoybeans: false,
+      //   dairy: true,
+      //   treeNuts: false,
+      //   peanuts: false,
+      //   shellfish: false,
+      //   fish: false,
+      //   eggs: true,
+      //   sesame: false,
+      //   allium: true,
+      //   gluten: true,
+      //   nightshade: true
+      // },
+
+      // {
+      //   category: "SNACKS & VEGGIES",
+      //   name: "Street Corn",
+      //   wheat: false,
+      //   soySoybeans: true,
+      //   dairy: true,
+      //   treeNuts: false,
+      //   peanuts: false,
+      //   shellfish: false,
+      //   fish: false,
+      //   eggs: true,
+      //   sesame: false,
+      //   allium: true,
+      //   gluten: false,
+      //   nightshade: true
+      // },
+
+      // {
+      //   category: "MEATS & SEAFOOD",
+      //   name: "Example Item",
+      //   wheat: false,
+      //   soySoybeans: false,
+      //   dairy: false,
+      //   treeNuts: false,
+      //   peanuts: false,
+      //   shellfish: false,
+      //   fish: false,
+      //   eggs: false,
+      //   sesame: false,
+      //   allium: false,
+      //   gluten: false,
+      //   nightshade: false
+      // },
+
+      // ⚠️ Add ALL remaining items from your Excel sheet here.
+      // Do not publish for guests until every item is added and double-checked.
+    ];
+
+    /* --- Everything below here is just logic & UI --- */
+
+    function groupItemsByCategory(items) {
+      const grouped = {};
+      for (const item of items) {
+        const category = item.category || "Other";
+        if (!grouped[category]) grouped[category] = [];
+        grouped[category].push(item);
+      }
+      return grouped;
+    }
+
+    const allergenButtonsContainer = document.getElementById("allergenButtons");
+    let activeAllergenKey = allergens[0]?.key || null;
+
+    function renderAllergenButtons() {
+      allergenButtonsContainer.innerHTML = "";
+      allergens.forEach((allergen) => {
+        const btn = document.createElement("button");
+        btn.className =
+          "allergen-button" +
+          (allergen.key === activeAllergenKey ? " active" : "");
+        btn.type = "button";
+        btn.dataset.key = allergen.key;
+        btn.setAttribute(
+          "aria-pressed",
+          allergen.key === activeAllergenKey ? "true" : "false"
+        );
+        btn.innerHTML = `<span class="dot"></span>${allergen.label}`;
+        btn.addEventListener("click", () => setActiveAllergen(allergen.key));
+        allergenButtonsContainer.appendChild(btn);
+      });
+    }
+
+    function setActiveAllergen(allergenKey) {
+      activeAllergenKey = allergenKey;
+      renderAllergenButtons();
+      updatePanels();
+    }
+
+    function updatePanels() {
+      const containsLabel = document.getElementById("containsLabel");
+      const safeLabel = document.getElementById("safeLabel");
+      const containsContent = document.getElementById("containsContent");
+      const safeContent = document.getElementById("safeContent");
+
+      const allergen = allergens.find((a) => a.key === activeAllergenKey);
+      const allergenLabel = allergen ? allergen.label : "";
+
+      containsLabel.textContent = " " + allergenLabel;
+      safeLabel.textContent = " " + allergenLabel;
+
+      if (!allergen) {
+        containsContent.innerHTML =
+          '<p class="empty-state">Select an allergen above to view items.</p>';
+        safeContent.innerHTML = "";
+        return;
+      }
+
+      const key = allergen.key;
+
+      // true   → contains allergen
+      // false  → does not contain
+      // other  → ignored (won't show in either list)
+      const containsItems = menuItems.filter((item) => item[key] === true);
+      const safeItems = menuItems.filter((item) => item[key] === false);
+
+      const containsByCategory = groupItemsByCategory(containsItems);
+      const safeByCategory = groupItemsByCategory(safeItems);
+
+      // Contains panel
+      if (containsItems.length === 0) {
+        containsContent.innerHTML =
+          '<p class="empty-state">No menu items currently marked as containing this allergen.</p>';
+      } else {
+        containsContent.innerHTML = "";
+        for (const [category, items] of Object.entries(containsByCategory)) {
+          const block = document.createElement("div");
+          block.className = "category-group";
+
+          const title = document.createElement("div");
+          title.className = "category-title";
+          title.textContent = category;
+          block.appendChild(title);
+
+          const list = document.createElement("ul");
+          list.className = "item-list";
+
+          items.forEach((item) => {
+            const li = document.createElement("li");
+            const pill = document.createElement("div");
+            pill.className = "item-pill bad";
+
+            pill.innerHTML = `
+              <span class="item-dot bad"></span>
+              <span class="item-name">${item.name}</span>
+            `;
+            li.appendChild(pill);
+            list.appendChild(li);
+          });
+
+          block.appendChild(list);
+          containsContent.appendChild(block);
+        }
+      }
+
+      // Safe panel
+      if (safeItems.length === 0) {
+        safeContent.innerHTML =
+          '<p class="empty-state">No items are marked safe for this allergen yet.</p>';
+      } else {
+        safeContent.innerHTML = "";
+        for (const [category, items] of Object.entries(safeByCategory)) {
+          const block = document.createElement("div");
+          block.className = "category-group";
+
+          const title = document.createElement("div");
+          title.className = "category-title";
+          title.textContent = category;
+          block.appendChild(title);
+
+          const list = document.createElement("ul");
+          list.className = "item-list";
+
+          items.forEach((item) => {
+            const li = document.createElement("li");
+            const pill = document.createElement("div");
+            pill.className = "item-pill good";
+
+            pill.innerHTML = `
+              <span class="item-dot good"></span>
+              <span class="item-name">${item.name}</span>
+            `;
+            li.appendChild(pill);
+            list.appendChild(li);
+          });
+
+          block.appendChild(list);
+          safeContent.appendChild(block);
+        }
+      }
+    }
+
+    // Initialize
+    renderAllergenButtons();
+    updatePanels();
+  </script>
+</body>
+</html>
